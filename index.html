@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senren</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #fcfbf9;
+  --fg: #111;
+  --mid: #777;
+  --light: #bbb;
+  --rule: #e2e0dc;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'Geist', -apple-system, Helvetica, sans-serif;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ── First fold: just the name ── */
+.fold {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  padding: 2rem;
+}
+
+.mark {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(2.4rem, 5.5vw, 4rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--fg);
+  opacity: 0;
+  animation: arrive 2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+}
+
+.intent {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  color: var(--mid);
+  margin-top: 2rem;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  animation: arrive 2s cubic-bezier(0.16, 1, 0.3, 1) 1s forwards;
+}
+
+/* Scroll cue */
+.scroll-cue {
+  position: absolute;
+  bottom: 3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  opacity: 0;
+  animation: arrive 2s cubic-bezier(0.16, 1, 0.3, 1) 2s forwards;
+}
+
+.scroll-cue .line {
+  width: 1px;
+  height: 40px;
+  background: var(--light);
+  position: relative;
+  overflow: hidden;
+}
+
+.scroll-cue .line::after {
+  content: '';
+  position: absolute;
+  top: -100%;
+  left: 0;
+  width: 1px;
+  height: 100%;
+  background: var(--fg);
+  animation: scrollPulse 2.4s ease-in-out infinite 2.5s;
+}
+
+/* ── Second fold: the offering ── */
+.below {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 6rem 2rem;
+}
+
+.inner {
+  max-width: 480px;
+  width: 100%;
+}
+
+/* Statement */
+.statement {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+  line-height: 1.45;
+  color: var(--fg);
+  margin-bottom: 4rem;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.statement.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Horizontal rule */
+.hr {
+  width: 100%;
+  height: 1px;
+  background: var(--rule);
+  margin-bottom: 4rem;
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: all 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+}
+
+.hr.visible {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Forms area */
+.access {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 1s cubic-bezier(0.16, 1, 0.3, 1) 0.5s;
+}
+
+.access.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.field-group {
+  margin-bottom: 3rem;
+}
+
+.field-label {
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--light);
+  margin-bottom: 1rem;
+}
+
+.field-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--fg);
+}
+
+.field-row input {
+  flex: 1;
+  padding: 0.8rem 0;
+  background: transparent;
+  border: none;
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  outline: none;
+}
+
+.field-row input::placeholder {
+  color: var(--light);
+  font-weight: 300;
+}
+
+.field-row button {
+  padding: 0.8rem 0;
+  background: transparent;
+  border: none;
+  color: var(--mid);
+  font-family: var(--sans);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.3s ease;
+  white-space: nowrap;
+}
+
+.field-row button:hover {
+  color: var(--fg);
+}
+
+.msg {
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  margin-top: 0.5rem;
+  min-height: 1rem;
+  color: var(--mid);
+}
+
+/* Divider between forms */
+.form-gap {
+  height: 1px;
+  background: var(--rule);
+  margin: 2.5rem 0;
+  width: 3rem;
+}
+
+/* ── Footer ── */
+.foot {
+  padding: 3rem 2rem;
+  text-align: center;
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--light);
+}
+
+/* ── Animations ── */
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scrollPulse {
+  0% { top: -100%; }
+  50% { top: 100%; }
+  100% { top: 100%; }
+}
+
+/* ── Mobile ── */
+@media (max-width: 560px) {
+  .fold { padding: 2rem 1.5rem; }
+  .below { padding: 4rem 1.5rem; }
+  .inner { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- First screen: just the name, nothing else -->
+<section class="fold">
+  <div class="mark">Senren</div>
+  <div class="intent">Strategic curation at scale and speed</div>
+  <div class="scroll-cue">
+    <div class="line"></div>
+  </div>
+</section>
+
+<!-- Second screen: the proposition + access -->
+<section class="below">
+  <div class="inner">
+    <div class="statement" id="statement">
+      Move with taste. We built something that lasts.
+    </div>
+
+    <div class="hr" id="hr"></div>
+
+    <div class="access" id="access">
+      <div class="field-group">
+        <div class="field-label">Stay informed</div>
+        <form class="field-row" id="newsletterForm">
+          <input type="email" id="emailInput" placeholder="Email" required autocomplete="email">
+          <button type="submit">Submit</button>
+        </form>
+        <div class="msg" id="newsletterMsg"></div>
+      </div>
+
+      <div class="form-gap"></div>
+
+      <div class="field-group">
+        <div class="field-label">Client access</div>
+        <form class="field-row" id="demoForm">
+          <input type="password" id="passInput" placeholder="Access code">
+          <button type="submit">Enter</button>
+        </form>
+        <div class="msg" id="demoMsg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">&copy; 2026 Senren</footer>
+
+<script>
+// ── Config ──
+const ACCESS_CODE = 'senren2026';
+const DEMO_URL = 'https://senren.vercel.app';
+
+// ── Scroll reveal ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('#statement, #hr, #access').forEach(el => observer.observe(el));
+
+// ── Newsletter ──
+document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const email = document.getElementById('emailInput').value;
+  const msg = document.getElementById('newsletterMsg');
+  const subs = JSON.parse(localStorage.getItem('senren_subs') || '[]');
+  if (subs.includes(email)) {
+    msg.textContent = 'Already registered.';
+  } else {
+    subs.push(email);
+    localStorage.setItem('senren_subs', JSON.stringify(subs));
+    msg.textContent = 'Noted. We\'ll be in touch.';
+    document.getElementById('emailInput').value = '';
+  }
+  setTimeout(() => { msg.textContent = ''; }, 4000);
+});
+
+// ── Demo access ──
+document.getElementById('demoForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const pass = document.getElementById('passInput').value;
+  const msg = document.getElementById('demoMsg');
+  if (pass === ACCESS_CODE) {
+    msg.textContent = 'Redirecting.';
+    setTimeout(() => { window.location.href = DEMO_URL; }, 600);
+  } else {
+    msg.textContent = 'Invalid code.';
+    document.getElementById('passInput').value = '';
+    setTimeout(() => { msg.textContent = ''; }, 3000);
+  }
+});
+</script>
+
+</body>
+</html>
